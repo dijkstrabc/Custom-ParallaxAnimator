@@ -8,7 +8,8 @@ class AnyType(str):
 ANY = AnyType("*")
 # =============================================================
 
-class ParallaxMorphAnimatorPT:
+# 类名重命名为 V2，彻底隔离
+class ParallaxMorphAnimatorV2:
     @classmethod
     def INPUT_TYPES(cls):
         return {
@@ -42,7 +43,7 @@ class ParallaxMorphAnimatorPT:
         if not self.is_valid_image(img_tensor):
             return None
         
-        # 提取并转置为 [1, C, H, W]
+        # 提取并转置为[1, C, H, W]
         img = img_tensor[0:1].to(device).permute(0, 3, 1, 2)
         B, C, H, W = img.shape
         
@@ -106,7 +107,7 @@ class ParallaxMorphAnimatorPT:
                 })
 
         if len(raw_sets) == 0:
-            raise ValueError("Parallax Animator 错误: 您没有连入任何有效的图像！")
+            raise ValueError("Parallax Animator V2 错误: 您没有连入任何有效的图像！")
 
         # 2. 寻找宿主设备和基准分辨率 (以连入的第一张有效图为准)
         device = None
@@ -182,16 +183,18 @@ class ParallaxMorphAnimatorPT:
             out_frames.append(frame)
 
         # 6. 打包视频输出
-        final_video = torch.cat(out_frames, dim=0)                             # [Frames, 4, H, W]
+        final_video = torch.cat(out_frames, dim=0)                             #[Frames, 4, H, W]
         final_video = final_video.permute(0, 2, 3, 1)[..., :3]                 # 转为 ComfyUI 的 [Frames, H, W, 3]
         final_video = torch.clamp(final_video, 0.0, 1.0)                       # 修剪防溢出
 
         return (final_video,)
 
+# 使用全新独一无二的注册ID
 NODE_CLASS_MAPPINGS = {
-    "ParallaxMorphAnimatorPT": ParallaxMorphAnimatorPT
+    "ParallaxMorphAnimatorV2": ParallaxMorphAnimatorV2
 }
 
+# 全新的 UI 搜索名字
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "ParallaxMorphAnimatorPT": "Parallax 3D Morph Animator 2nd"
+    "ParallaxMorphAnimatorV2": "Parallax 3D Morph V2 🛡️ (独立图层版)"
 }
